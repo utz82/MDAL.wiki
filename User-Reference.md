@@ -1,32 +1,58 @@
+This reference is for those interested in using MDAL to compose music for low-level sound routines. If you are a sound routine coder wishing to create MDAL configurations for your tools, be sure to check out the Programmer's Reference.
+
+
+### Table of Contents
+
+[Getting Started](#getting-started)
+- [Basic Concepts](#basic-concepts)
+    - [Terminology](#terminology)
+- [Setting up the MDAL Compiler](#setting-up-the-mdal-compiler)
+    - [Building the Compiler from Source](#building-the-compiler-from-source)
+- [Compiling MDAL Modules](#compiling-mdal-modules)
+
+[Writing MDAL Modules](#writing-mdal-modules)
+- [General Syntax Rules](#general-syntax-rules)
+- [Creating Blocks](#creating-blocks)
+- [Header Block](#header-block)
+    - [`CONFIG`](#config)
+    - [Global Constants](#global-constants)
+- [Sequence Block](#sequence-block)
+    - [The `[loop]` command](#the-loop-command)
+- [Pattern Blocks](#pattern-blocks)
+- [Table Blocks](#table-blocks)
+- [Sample Blocks](#sample-blocks)
+
+
+
 # Getting Started
 
 ## Basic Concepts
+
+
 
 ### Terminology
 
 MDAL draws a significant portion of it's terminology from tracker music. If you've never used a tracker before, you might want to familiarize yourself with the [tracker lingo](https://en.wikipedia.org/wiki/Music_tracker#Terminology) first.
 
 
-Any statement in an MDAL file is a **command**. Commands are grouped into **blocks**, which in turn form a **module**.
+Any statement in an MDAL file is a **command**. Commands are grouped into **blocks**, which in turn form a **module**:
 
 Only a few fixed commands exist in MDAL. Most of the commands that will be available are specific to the music driver/player you are composing for. These custom commands are defined in a **configuration** file. To learn about custom commands, refer to the config's documentation (usually found in the /docs folder).
 
 Blocks come in five different flavours - headers, sequences, patterns, tables, and samples. Some of these may be unavailable depending on the configuration you use.
 
-The **header** block contains one or more [global commands](#global-commands), which set some general parameters affecting the entire module, such for example the configuration that should be used. 
+The **header** block contains one or more global commands, which are used to set various general parameters affecting the entire module, for example the configuration that should be used. 
 
 The header block is usually followed by the **sequence** block, which contains the order of the module. The order is the main script of your song, the master plan, if you will.
 
 The header block is followed by one or more user-defined blocks. These can be **pattern** blocks containing the actual music data, **table** blocks containing instrument-specific aspects such as volume envelopes or effect chains, and **sample** blocks containing raw sample data or references to external resources.
 
 
-
-
 ## Setting up the MDAL Compiler
 
-The MDAL compiler does not require any installation. Simply unzip it to a directory of your choice.
+The MDAL compiler does not require any installation. Simply unzip it to a directory of your choice. If you plan on using third-party configurations, copy those to the /config folder.
 
-### Building the compiler from source
+### Building the Compiler from Source
 
 The compiler is written in pure C++ and has no further dependencies. Building the MDAL compiler from source is a matter of simply running `make` on a Linux/Unix system with GCC installed. On non-Linux/Unix systems, you can build the MDAL compiler using minGW. You'll need to adjust the makefile accordingly.
 
@@ -39,4 +65,109 @@ The MDAL compiler is a command line tool. In order to compile your MDAL module, 
 
 where *filename.mdal* is the name of the MDAL module you want to compile. This will output a file named "music.asm" which you can then use as input for your target music driver.
 
-You can specify another name for the output file with <pre>-o <i>outfile</i></pre> and print some extra information with `-v`.
+You can specify another name for the output file with 
+<pre>-o <i>outfile</i></pre>
+and print some extra information with `-v`.
+
+
+
+
+# Writing MDAL Modules
+
+
+## General Syntax Rules
+
+
+1. **One command per line, one line per command.** Each command must be on a seperate line, and commands may not contain a line break. Exception: Pattern and table rows can contain more than one command on a given line.
+2. **Whitespace is ignored.** That means that with the above exception, you can format your module as you wish - the compiler does not care about spaces, tabs, and ignores empty lines.
+3. **Command keywords are UPPERCASE**.
+4. **User strings are lowercase**. Any string you provide as an argument to a command must be lowercase.
+5. **Numbers can be decimal or hexadecimal**. Hex numbers are prefixed with `$`.
+
+
+## Creating Blocks
+
+MDAL module data is organized in blocks. The start of a block is denoted by the **block delimiter** `:`, followed by the block name. Block names can normally be chosen by the user. Names must begin with a letter, and may contain only *lowercase* letters and numbers.
+
+There are two exceptions - the Sequence block, which is denoted with `:SEQUENCE`, and the Header block, which does not use a name or a block delimiter.
+
+
+## Header Block
+
+The header block is written before the first block delimiter (ie. at the top of the file). It is the only block that does not use a block name.
+The header block must necessarily set the built-in `CONFIG` command. In addition, it may contain one or more global constants, depending on the configuration used.
+
+
+### `CONFIG`
+
+The `CONFIG` command specifies which configuration the MDAL compiler should use to process your module. Each MDAL module must have exactly one CONFIG command.
+
+|Syntax   | `CONFIG=configuration_name` |
+|Example  | `CONFIG=BetaPhase`          |
+
+
+### Global Constants
+
+The MDAL configuration you use may provide for additional global parameters (called global constants), for example a global song speed setting. Global constants may only be set once in a given module.
+
+For information on available global constants, refer to the relevant configuration documentation.
+
+
+## Sequence Block
+
+The sequence block is initiated with `:SEQUENCE`. It contains a list of patterns, in the order in which they are to be played.
+
+### The [loop] command
+
+Many configurations offer a possibility to set a loop point in the sequence. The target player will continue playback at this point once it has completed the sequence. Refer to your target configuration's documentation to verify that the loop command is available.
+
+Loop points are denoted by the command `[loop]`, which is placed on the line before the point in the sequence you wish to jump to.
+
+
+**Example Sequence Block:**
+
+```
+:SEQUENCE
+   intro
+   [loop]
+   theme1
+   theme1
+   interlude
+   theme2
+   theme2
+```
+
+This will create a sequence with four unique patterns named "intro", "theme1", "interlude", and "theme2". "theme1" and "theme2" will each be repeated twice. After the player has completed the sequence, it will loop to the first "theme1" pattern.
+
+
+
+## Pattern Blocks
+
+Pattern blocks contain the actual music data (note triggers, effect commands, etc.). The data is organized into rows. Each row may contain one or more commands. Pattern commands take the form
+```
+COMMAND_NAME=value
+```
+There are no pre-defined pattern commands in MDAL (with one exception, see below). Instead, pattern commands are defined by the configuration. Refer to your target configuration's documentation to see which pattern commands are available.
+
+Rows on which you do not wish to issue any command must still be written. The `.` (dot) command denotes such "empty" lines.
+
+**Example Pattern Block**
+
+```
+:theme1
+   A=c2, B=c1, SPD=8
+   .
+   A=c3
+   A=c4, B=rest
+```
+
+In row 2, the `.` command is used to denote that no change will happen in this row.
+
+
+## Table Blocks
+
+This feature is not implemented yet.
+
+## Sample Blocks
+
+This feature is not implemented yet.
