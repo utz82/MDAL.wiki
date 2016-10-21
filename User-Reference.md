@@ -1,11 +1,8 @@
-# User Reference
+# Getting Started
 
-## Getting Started
+## Basic Concepts
 
-### Basic Concepts
-
-
-#### Terminology
+### Terminology
 
 MDAL draws a significant portion of it's terminology from tracker music. If you've never used a tracker before, you might want to familiarize yourself with the [tracker lingo](https://en.wikipedia.org/wiki/Music_tracker#Terminology) first.
 
@@ -23,16 +20,18 @@ The header block is usually followed by the **sequence** block, which contains t
 The header block is followed by one or more user-defined blocks. These can be **pattern** blocks containing the actual music data, **table** blocks containing instrument-specific aspects such as volume envelopes or effect chains, and **sample** blocks containing raw sample data or references to external resources.
 
 
-### Setting up the MDAL Compiler
+
+
+## Setting up the MDAL Compiler
 
 The MDAL compiler does not require any installation. Simply unzip it to a directory of your choice.
 
-#### Building the compiler from source
+### Building the compiler from source
 
 The compiler is written in pure C++ and has no further dependencies. Building the MDAL compiler from source is a matter of simply running `make` on a Linux/Unix system with GCC installed. On non-Linux/Unix systems, you can build the MDAL compiler using minGW. You'll need to adjust the makefile accordingly.
 
 
-### Compiling MDAL Modules
+## Compiling MDAL Modules
 
 The MDAL compiler is a command line tool. In order to compile your MDAL module, open a shell (cmd or powershell on Windows), navigate to the MDAL folder, and run
 
