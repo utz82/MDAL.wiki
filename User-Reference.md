@@ -22,7 +22,8 @@ This reference is for those interested in using MDAL to compose music for low-le
 - [Table Blocks](#table-blocks)
 - [Sample Blocks](#sample-blocks)
 
-
+<br>
+<br>
 
 # Getting Started
 
@@ -47,7 +48,7 @@ The header block is usually followed by the **sequence** block, which contains t
 
 The header block is followed by one or more user-defined blocks. These can be **pattern** blocks containing the actual music data, **table** blocks containing instrument-specific aspects such as volume envelopes or effect chains, and **sample** blocks containing raw sample data or references to external resources.
 
-
+<br>
 ## Setting up the MDAL Compiler
 
 The MDAL compiler does not require any installation. Simply unzip it to a directory of your choice. If you plan on using third-party configurations, copy those to the /config folder.
@@ -56,7 +57,7 @@ The MDAL compiler does not require any installation. Simply unzip it to a direct
 
 The compiler is written in pure C++ and has no further dependencies. Building the MDAL compiler from source is a matter of simply running `make` on a Linux/Unix system with GCC installed. On non-Linux/Unix systems, you can build the MDAL compiler using minGW. You'll need to adjust the makefile accordingly.
 
-
+<br>
 ## Compiling MDAL Modules
 
 The MDAL compiler is a command line tool. In order to compile your MDAL module, open a shell (cmd or powershell on Windows), navigate to the MDAL folder, and run
@@ -70,11 +71,12 @@ You can specify another name for the output file with
 and print some extra information with `-v`.
 
 
-
+<br>
+<br>
 
 # Writing MDAL Modules
 
-
+<br>
 ## General Syntax Rules
 
 
@@ -84,14 +86,14 @@ and print some extra information with `-v`.
 4. **User strings are lowercase**. Any string you provide as an argument to a command must be lowercase.
 5. **Numbers can be decimal or hexadecimal**. Hex numbers are prefixed with `$`.
 
-
+<br>
 ## Creating Blocks
 
 MDAL module data is organized in blocks. The start of a block is denoted by the **block delimiter** `:`, followed by the block name. Block names can normally be chosen by the user. Names must begin with a letter, and may contain only *lowercase* letters and numbers.
 
 There are two exceptions - the Sequence block, which is denoted with `:SEQUENCE`, and the Header block, which does not use a name or a block delimiter.
 
-
+<br>
 ## Header Block
 
 The header block is written before the first block delimiter (ie. at the top of the file). It is the only block that does not use a block name.
@@ -112,7 +114,7 @@ The MDAL configuration you use may provide for additional global parameters (cal
 
 For information on available global constants, refer to the relevant configuration documentation.
 
-
+<br>
 ## Sequence Block
 
 The sequence block is initiated with `:SEQUENCE`. It contains a list of patterns, in the order in which they are to be played.
@@ -140,7 +142,7 @@ Loop points are denoted by the command `[loop]`, which is placed on the line bef
 This will create a sequence with four unique patterns named "intro", "theme1", "interlude", and "theme2". "theme1" and "theme2" will each be repeated twice. After the player has completed the sequence, it will loop to the first "theme1" pattern.
 
 
-
+<br>
 ## Pattern Blocks
 
 Pattern blocks contain the actual music data (note triggers, effect commands, etc.). The data is organized into rows. Each row may contain one or more commands. Pattern commands take the form
@@ -163,11 +165,12 @@ Rows on which you do not wish to issue any command must still be written. The `.
 
 In row 2, the `.` command is used to denote that no change will happen in this row.
 
-
+<br>
 ## Table Blocks
 
 This feature is not implemented yet.
 
+<br>
 ## Sample Blocks
 
 This feature is not implemented yet.
