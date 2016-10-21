@@ -7,7 +7,7 @@
 MDAL draws a significant portion of it's terminology from tracker music. If you've never used a tracker before, you might want to familiarize yourself with the [tracker lingo](https://en.wikipedia.org/wiki/Music_tracker#Terminology) first.
 
 
-Any statement in an MDAL file is a **command**. Commands are grouped into **blocks**, which in turn form a **module**:
+Any statement in an MDAL file is a **command**. Commands are grouped into **blocks**, which in turn form a **module**.
 
 Only a few fixed commands exist in MDAL. Most of the commands that will be available are specific to the music driver/player you are composing for. These custom commands are defined in a **configuration** file. To learn about custom commands, refer to the config's documentation (usually found in the /docs folder).
 
