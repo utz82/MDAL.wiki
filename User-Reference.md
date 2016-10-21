@@ -104,6 +104,8 @@ The header block must necessarily set the built-in `CONFIG` command. In addition
 
 The `CONFIG` command specifies which configuration the MDAL compiler should use to process your module. Each MDAL module must have exactly one CONFIG command.
 
+|         |                             |
+|---      |---                          |
 |Syntax   | `CONFIG=configuration_name` |
 |Example  | `CONFIG=BetaPhase`          |
 
