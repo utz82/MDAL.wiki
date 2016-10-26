@@ -17,7 +17,7 @@ This reference is for those interested in using MDAL to compose music for low-le
     - [`CONFIG`](#config)
     - [Global Constants](#global-constants)
 - [Sequence Block](#sequence-block)
-    - [The `[loop]` command](#the-loop-command)
+    - [The `[LOOP]` command](#the-loop-command)
 - [Pattern Blocks](#pattern-blocks)
 - [Table Blocks](#table-blocks)
 - [Sample Blocks](#sample-blocks)
@@ -121,11 +121,11 @@ For information on available global constants, refer to the relevant configurati
 
 The sequence block is initiated with `:SEQUENCE`. It contains a list of patterns, in the order in which they are to be played.
 
-### The [loop] command
+### The [LOOP] command
 
 Many configurations offer a possibility to set a loop point in the sequence. The target player will continue playback at this point once it has completed the sequence. Refer to your target configuration's documentation to verify that the loop command is available.
 
-Loop points are denoted by the command `[loop]`, which is placed on the line before the point in the sequence you wish to jump to.
+Loop points are denoted by the command `[LOOP]`, which is placed on the line before the point in the sequence you wish to jump to.
 
 
 **Example Sequence Block:**
@@ -133,7 +133,7 @@ Loop points are denoted by the command `[loop]`, which is placed on the line bef
 ```
 :SEQUENCE
    intro
-   [loop]
+   [LOOP]
    theme1
    theme1
    interlude
