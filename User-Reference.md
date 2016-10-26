@@ -12,6 +12,7 @@ This reference is for those interested in using MDAL to compose music for low-le
 
 [Writing MDAL Modules](#writing-mdal-modules)
 - [General Syntax Rules](#general-syntax-rules)
+    - [Comments](#comments)
 - [Creating Blocks](#creating-blocks)
 - [Header Block](#header-block)
     - [`CONFIG`](#config)
@@ -85,6 +86,10 @@ and print some extra information with `-v`.
 3. **Command keywords are UPPERCASE**.
 4. **User strings are lowercase**. Any string you provide as an argument to a command must be lowercase.
 5. **Numbers can be decimal or hexadecimal**. Hex numbers are prefixed with `$`.
+
+### Comments
+
+Both C style block comments (a block of text encased in `/* ... */`) as well as C++ style single line comments (prepended with `//...`) are supported.
 
 <br>
 ## Creating Blocks
