@@ -175,7 +175,7 @@ In row 2, the `.` command is used to denote that no change will happen in this r
 <br>
 ## Table Blocks
 
-This feature is not implemented yet.
+Table blocks work in the same way as [pattern blocks](#pattern-blocks). Refer to your target configuration's documentation to see which table commands are available.
 
 <br>
 ## Sample Blocks
