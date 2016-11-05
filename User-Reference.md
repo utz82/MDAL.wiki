@@ -1,4 +1,4 @@
-This reference is for those interested in using MDAL to compose music for low-level sound routines. If you are a sound routine coder wishing to create MDAL configurations for your tools, be sure to check out the Programmer's Reference.
+This reference is for those interested in using MDAL to compose music for low-level sound routines. If you are a sound routine coder wishing to create MDAL configurations for your tools, be sure to check out the [Programmer's Reference](https://github.com/utz82/MDAL/wiki/Programmer's-Reference).
 
 
 ### Table of Contents
