@@ -349,9 +349,9 @@ Additionally, two field-independant requirement status commands can be set. Thes
 
 ### Condition Syntax
 
-In some cases, specification of a *condition* is required. Conditions consist of a list of commands, which must be set in the current row in order for the condition to evaluate as true. A command is evaluated as "set" if the user has set it in the current row, or if it is required to be set by another field. The compiler runs two passes to determine the "set" command status.
+In some cases, specification of a *condition* is required. Conditions expressions consist of a list of commands, which must be set in the current row in order for the condition to evaluate as true. A command is evaluated as "set" if the user has set it in the current row, or if it is required to be set by another field. The compiler runs two passes to determine the "set" command status.
 
-MDAL's condition evaluation is rather primitive. It accepts only logical OR (`|`) and AND (`&`) conjunctions, and negation with NOT (`!`). The entire condition phrase can be negated by putting it into brackets and prefixing the `!`. Note: if the !() is used, no additional elements outside the brackets can be specified.
+MDAL's condition evaluation is very primitive. It accepts only logical OR (`|`) or AND (`&`) expressions, and negation with NOT (`!`). OR and AND can not be mixed in a given condition expression. The entire condition phrase can be negated by putting it into brackets and prefixing the `!`. Note: if the !() is used, no additional elements outside the brackets can be specified.
 
 
 Examples:
@@ -366,6 +366,7 @@ Examples:
 |`ANY`         |one or more commands are set
 |`NONE`        |no command is set
 |            |
+|`A&B|C`       |invalid, expression too complex
 |`A&!(C&B)`    |invalid, expression too complex
 
 
@@ -620,5 +621,3 @@ formatting of output sample data.
 This feature is not implemented yet.
 
 ________________________________________________________________________________
-
-
