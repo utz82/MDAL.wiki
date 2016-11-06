@@ -20,7 +20,7 @@
     - command name
     - default value
     - flags
-- [Field Configuration](#output-field-configuration)
+- [Field Configuration](#field-configuration)
     - Condition Syntax
     - field size
     - requirements
