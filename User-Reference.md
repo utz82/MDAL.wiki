@@ -152,10 +152,12 @@ This will create a sequence with four unique patterns named "intro", "theme1", "
 <br>
 ## Pattern Blocks
 
-Pattern blocks contain the actual music data (note triggers, effect commands, etc.). The data is organized into rows. Each row may contain one or more commands. Pattern commands take the form
+Pattern blocks contain the actual music data (note triggers, effect commands, etc.). The data is organized into rows. Each row may contain one or more commands. Pattern generally commands take the form
 ```
 COMMAND_NAME=value
 ```
+An exception are commands marked "automatic" in the documentation. Such commands do not require an additional parameter.
+
 There are no pre-defined pattern commands in MDAL (with one exception, see below). Instead, pattern commands are defined by the configuration. Refer to your target configuration's documentation to see which pattern commands are available.
 
 Rows on which you do not wish to issue any command must still be written. The `.` (dot) command denotes such "empty" lines.
