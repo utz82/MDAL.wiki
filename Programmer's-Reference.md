@@ -286,16 +286,20 @@ flags
 |            ||
 |---         |---|
 |Use:        |optional|
-|Attributes: |`FORCE_INT`|
+|Attributes: |<pre>AUTO(<i>value</i>)</pre>|
+|            |`FORCE_INT`|
 |            |`FORCE_REPEAT`|
 |            |`FORCE_STRING`|
-|            |`FORCE_SUBSTITUTION(substitution_list)`|
+|            |<pre>FORCE_SUBSTITUTION(<i>substitution_list</i>)</pre>|
 |            |`GLOBAL_CONST`|
-|            |`RANGE(lower_limit, upper_limit)`|
+|            |<pre>RANGE(<i>lower_limit, upper_limit</i>)</pre>|
 |            |`USE_LAST_SET`|
 |            |`TBL_POINTER`|
 |            |
-|Function:   |`FORCE_INT`|
+|Function:   |<pre>AUTO(<i>value</i>)</pre>|
+|            |Specify that users do not need to supply a value for this command. Instead,|
+|            |the value given as argument is supplied whenever the command is used.|
+|            |`FORCE_INT`|
 |            |Force the user to supply integer values to the command.|
 |            |
 |            |`FORCE_REPEAT`|
@@ -318,7 +322,7 @@ flags
 |            |per MDAL module.|
 |            |This flag is not implemented yet.|
 |            ||
-|            |`RANGE(lower_limit, upper_limit)`|
+|            |<pre>RANGE(<i>lower_limit, upper_limit</i>)</pre>|
 |            |Limit numeric input to the range specified by (lower_limit, upper_limit). Does not perform any checks on string input.|
 |            ||
 |            |`TBL_POINTER`|
