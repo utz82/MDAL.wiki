@@ -16,10 +16,10 @@ This reference is for those interested in using MDAL to compose music for low-le
 - [Creating Blocks](#creating-blocks)
 - [Header Block](#header-block)
     - [`CONFIG`](#config)
-    - [Global Constants](#global-constants)
+    - [Global Commands](#global-commands)
 - [Sequence Block](#sequence-block)
     - [The `[LOOP]` command](#the-loop-command)
-- [Pattern Blocks](#pattern-blocks)
+- [Data Blocks](#data-blocks)
 - [Table Blocks](#table-blocks)
 - [Sample Blocks](#sample-blocks)
 
@@ -41,13 +41,15 @@ Any statement in an MDAL file is a **command**. Commands are grouped into **bloc
 
 Only a few fixed commands exist in MDAL. Most of the commands that will be available are specific to the music driver/player you are composing for. These custom commands are defined in a **configuration** file. To learn about custom commands, refer to the config's documentation (usually found in the /docs folder).
 
-Blocks come in five different flavours - headers, sequences, patterns, tables, and samples. Some of these may be unavailable depending on the configuration you use.
+Blocks come in different flavors - headers, sequences, data blocks, and samples. Some of these may be unavailable depending on the configuration you use.
 
 The **header** block contains one or more global commands, which are used to set various general parameters affecting the entire module, for example the configuration that should be used. 
 
 The header block is usually followed by the **sequence** block, which contains the order of the module. The order is the main script of your song, the master plan, if you will.
 
-The header block is followed by one or more user-defined blocks. These can be **pattern** blocks containing the actual music data, **table** blocks containing instrument-specific aspects such as volume envelopes or effect chains, and **sample** blocks containing raw sample data or references to external resources.
+The header block is followed by one or more data blocks. These can be **pattern** blocks containing the actual music data, or **table** blocks containing instrument-specific aspects such as volume envelopes or effect chains.
+
+Furthermore, **sample** blocks containing raw sample data or references to external resources may be available.
 
 <br>
 
@@ -107,7 +109,7 @@ There are two exceptions - the Sequence block, which is denoted with `:SEQUENCE`
 ## Header Block
 
 The header block is written before the first block delimiter (ie. at the top of the file). It is the only block that does not use a block name.
-The header block must necessarily set the built-in `CONFIG` command. In addition, it may contain one or more global constants, depending on the configuration used.
+The header block must necessarily set the built-in `CONFIG` command. In addition, it may contain one or more global commands, depending on the configuration used.
 
 
 ### `CONFIG`
@@ -120,17 +122,17 @@ The `CONFIG` command specifies which configuration the MDAL compiler should use 
 |Example  | `CONFIG=BetaPhase`          |
 
 
-### Global Constants
+### Global Commands
 
-The MDAL configuration you use may provide for additional global parameters (called global constants), for example a global song speed setting. Global constants may only be set once in a given module.
+The MDAL configuration you use may provide for additional global parameters (called global commands), for example a global song speed setting. Global commands may only be set once in a given module.
 
-For information on available global constants, refer to the relevant configuration documentation.
+For information on available global commands, refer to the relevant configuration documentation.
 
 <br>
 
 ## Sequence Block
 
-The sequence block is initiated with `:SEQUENCE`. It contains a list of patterns, in the order in which they are to be played.
+The sequence block is initiated with `:SEQUENCE`. It contains a list of generic data blocks to be used as patterns, in the order in which they are to be played.
 
 ### The [LOOP] command
 
@@ -152,24 +154,24 @@ Loop points are denoted by the command `[LOOP]`, which is placed on the line bef
    theme2
 ```
 
-This will create a sequence with four unique patterns named "intro", "theme1", "interlude", and "theme2". "theme1" and "theme2" will each be repeated twice. After the player has completed the sequence, it will loop to the first "theme1" pattern.
+This will create a sequence with four unique pattern data blocks named "intro", "theme1", "interlude", and "theme2". "theme1" and "theme2" will each be repeated twice. After the player has completed the sequence, it will loop to the first "theme1" pattern.
 
 
 <br>
 
-## Pattern Blocks
+## Data Blocks
 
-Pattern blocks contain the actual music data (note triggers, effect commands, etc.). The data is organized into rows. Each row may contain one or more commands. Pattern generally commands take the form
+Each MDAL configuration specifies one or more data block types. Data blocks of type "pattern" (containing the actual music data such as note triggers, effect commands, etc.) will always be present. Depending on the configuration, additional data block types, for example fx tables, may be available. The data in all data blocks is organized into rows, representing a vertical time flow. Each row may contain one or more commands. Commands generally take the form
 ```
 COMMAND_NAME=value
 ```
 An exception are commands marked "automatic" in the documentation. Such commands do not require an additional parameter.
 
-There are no pre-defined pattern commands in MDAL (with one exception, see below). Instead, pattern commands are defined by the configuration. Refer to your target configuration's documentation to see which pattern commands are available.
+There are no pre-defined data block commands in MDAL (with one exception, see below). Instead, data block commands are defined by the configuration. Refer to your target configuration's documentation to see which data block commands are available.
 
-Rows on which you do not wish to issue any command must still be written. The `.` (dot) command denotes such "empty" lines.
+Block rows on which you do not wish to issue any command must still be written. The `.` (dot) command denotes such "empty" lines.
 
-**Example Pattern Block**
+**Example Data Block**
 
 ```
 :theme1
@@ -180,12 +182,6 @@ Rows on which you do not wish to issue any command must still be written. The `.
 ```
 
 In row 2, the `.` command is used to denote that no change will happen in this row.
-
-<br>
-
-## Table Blocks
-
-Table blocks work in the same way as [pattern blocks](#pattern-blocks). Refer to your target configuration's documentation to see which table commands are available.
 
 <br>
 
