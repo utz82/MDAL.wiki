@@ -100,9 +100,9 @@ Both C style block comments (a block of text encased in `/* ... */`) as well as 
 
 ## Creating Blocks
 
-MDAL module data is organized in blocks. The start of a block is denoted by the **block delimiter** `:`, followed by the block name. Block names can normally be chosen by the user. Names must begin with a letter, and may contain only *lowercase* letters and numbers.
+MDAL module data is organized in blocks. The start of a block is denoted by the **block delimiter** `:`, followed by the block name. Block names can normally be chosen by the user. Names must be unique, must begin with a letter, and may contain only *lowercase* letters and numbers.
 
-There are two exceptions - the Sequence block, which is denoted with `:SEQUENCE`, and the Header block, which does not use a name or a block delimiter.
+There are two exceptions - the Header block, which does not use a name or a block delimiter, and the Sequence block, which is denoted with `:SEQUENCE`.
 
 <br>
 
@@ -161,7 +161,9 @@ This will create a sequence with four unique pattern data blocks named "intro", 
 
 ## Data Blocks
 
-Each MDAL configuration specifies one or more data block types. Data blocks of type "pattern" (containing the actual music data such as note triggers, effect commands, etc.) will always be present. Depending on the configuration, additional data block types, for example fx tables, may be available. The data in all data blocks is organized into rows, representing a vertical time flow. Each row may contain one or more commands. Commands generally take the form
+Each MDAL configuration specifies one or more data block types. Data blocks of type "pattern" (containing the actual music data such as note triggers, effect commands, etc.) will always be available. Depending on the configuration, additional data block types, for example fx tables, may be available. MDAL can automatically deduce the type of a given block, you do not need to specify it explicitly.
+
+The data in all data blocks is organized into rows, representing a vertical time flow. Each row may contain one or more commands. Commands generally take the form
 ```
 COMMAND_NAME=value
 ```
