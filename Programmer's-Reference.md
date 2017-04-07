@@ -10,10 +10,7 @@
     - `BYTE_DIRECTIVE()`
     - `HEX_PREFIX()`
     - `MDAL_VERSION()`
-    - `USE_PATTERNS`
     - `USE_SAMPLES`
-    - `USE_SEQUENCE`
-    - `USE_TABLES`
     - `WORD_DIRECTIVE()`
 - [`CFG_COMMANDS{}` - User Command Configuration](#cfg_commands---user-command-configuration)
     - command size
@@ -31,15 +28,15 @@
     - `USE_LABEL()`
     - `USE_LOOP()`
     - `USE_TRACKS()`
-- [`CFG_PATTERNS{}` - Pattern Configuration](#cfg_patterns---pattern-configuration)
+- [`CFG_BLOCK{}` - Data Block Configuration](#cfg_block---data-block-configuration)
+    - `ID()`
+    - `TYPE()`
     - `INIT_DEFAULTS`
     - `LABEL_PREFIX()`
     - `MAX_LENGTH()`
     - `USE_END()`
-- [`CFG_TABLES{}` - Table Configuration](#cfg_tables-table---configuration)
-    - `LABEL_PREFIX()`
-    - `MAX_LENGTH()`
-    - `USE_END()`
+    - `REQUIRE_SEQ_BEGIN()`
+    - `REQUIRE_BLK_BEGIN()`
 - [`CFG_SAMPLES{}` - Sample Data Configuration](#cfg_samples---sample-data-configuration)
 
 
@@ -51,11 +48,11 @@
 
 This section explains how the MDAL compiler handles user input and converts it into assembly-language data statements.
 
-Users provide input in form of an MDAL module through the use of [commands](#cfg_commands-command-configuration). Any statement in an MDAL module is considered a command. MDAL by itself does not provide any fixed commands, save for a very small set of [standard commands](#standard commands). The set of commands that is available to the user is, for the most part, defined in the configuration file. The configuration file is thus the essential puzzle piece that is needed to have the MDAL compiler do anything meaningful.
+Users provide input in form of an MDAL module through the use of [commands](#cfg_commands-command-configuration). Any statement in an MDAL module is considered a command. MDAL by itself does not provide any fixed commands, save for a very small set of [standard commands](#standard-commands). The set of commands that is available to the user is, for the most part, defined in the configuration file. The configuration file is thus the essential puzzle piece that is needed to have the MDAL compiler do anything meaningful.
 
-A module consists of a number of different blocks, which closely mimic the structure of a tracker module. In essence, all blocks are user-defined sets of data. The first block in an MDAL module is always the header block, which specifies the configuration to be used, and may additionally set various global parameters, as defined by the configuration. This is usually followed by a sequence block, which contains an order list of pattern block pointers, thereby setting the general structure of the song. Furthermore, a number of user-defined pattern and table blocks may be present.
+A module consists of a number of different blocks, which closely mimic the structure of a tracker module. In essence, all blocks are user-defined sets of data. The first block in an MDAL module is always the header block, which specifies the configuration to be used, and may additionally set various global parameters, as defined by the configuration. This is usually followed by a sequence block, which contains an order list of data block pointers, thereby setting the general structure of the song. Furthermore, a number of data blocks may be present. Data blocks can be defined as patterns, fx tables, or other generic blocks.
 
-Pattern and table blocks consist of one or more rows, which you can think of as single-note measures in terms of classical sheet music notation. Any command can only be used once per row. As an intermediate compilation step, the data input from commands used in pattern and table blocks is internally converted into data fields. The relation between commands and fields is again specified in the configuration. 
+Data blocks consist of one or more rows, which you can think of as single-note measures in terms of classical sheet music notation. Any command can only be used once per row. As an intermediate compilation step, the data input from commands used in data blocks is internally converted into data fields. The relation between commands and fields is again specified in the configuration. 
 
 In the final compilation stage, an assembly listing is constructed from global parameters, the sequence, and the field data.
 
@@ -95,6 +92,7 @@ The standard commands are:
 <pre>
 Global Statements
    MDAL_VERSION(<i>version_number</i>);
+   TARGET_PLATFORM(<i>platform</i>);
    USE_SEQUENCE;
    USE_PATTERNS;
    USE_TABLES;
@@ -114,7 +112,9 @@ CFG_SEQUENCE {
    USE_TRACKS(<i>amount</i>);
 }
 	
-CFG_PATTERNS {
+CFG_BLOCK {
+   ID(<i>block_type_name</i>);
+   TYPE(<i>base_type</i>);
    USE_END(<i>asm_statement</i>);
    MAX_LENGTH(<i>limit</i>
    INIT_DEFAULTS;
@@ -125,11 +125,7 @@ CFG_PATTERNS {
    REQUIRE_BLK_BEGIN();
 }
 
-CFG_TABLES {
-   USE_END(<i>asm_statement</i>);
-   MAX_LENGTH(<i>limit</i>
-   
-   field_size(<i>[requirements], composition</i>);
+CFG_BLOCK {
    ...
 }
 
@@ -155,32 +151,15 @@ ________________________________________________________________________________
 |            ||
 |Function:   |Sets the minimum MDAL version that the compiler must support in order to use this configuration.|
 ________________________________________________________________________________
-`USE_SEQUENCE`
+`TARGET_PLATFORM()`
 
 |            ||
 |---         |---|
-|Syntax:     |`USE_SEQUENCE;`|
-|Use:        |optional, mandatory if `USE_PATTERNS` is used.|
-|            ||
-|Function:   |Enable generation of pattern sequences.|
-________________________________________________________________________________
-`USE_PATTERNS`
-
-|            ||
-|---         |---|
-|Syntax:     |`USE_PATTERNS;`|
+|Syntax:     |<pre>MDAL_VERSION(<i>platform</i>);</pre>|
 |Use:        |optional|
 |            ||
-|Function:   |Enable generation of pattern data.|
-________________________________________________________________________________
-`USE_TABLES`
-
-|            ||
-|---         |---|
-|Syntax:     |`USE_TABLES;`|
-|Use:        |optional|
-|            ||
-|Function:   |Enable generation of table data.|
+|Function:   |Specify the intended target platform for this configuration. This parameter has no effect in|
+|            |the reference compiler, but may be used by other implementations.
 ________________________________________________________________________________
 `USE_SAMPLES`
 
@@ -274,12 +253,15 @@ default_value
 |            ||
 |---         |---|
 |Use:        |mandatory|
-|Syntax:     |a boolean, decimal or hexadecimal value that matches the |
-|            |command_size, or a lowercase string.|
+|Syntax:     |(1) a boolean, decimal or hexadecimal value that matches the command size|
+|            |(2) a lowercase string|
+|            |(3) SUBSTITUTE_FROM(<i>command</i>)
 |            ||
 |Function:   |Specifies the default value taken by the user command. This value|
 |            |will be used in field composition if the user has not set any value|
 |            |for the command, or after the command is reset by INIT_DEFAULTS.|
+|            |If the SUBSTITUTE_FROM(<i>command</i>) form is used, the default value|
+|            |will be substituted from the specified command (usually a global constant).| 
 ________________________________________________________________________________
 flags
 
@@ -296,12 +278,17 @@ flags
 |            |`USE_LAST_SET`|
 |            |`TBL_POINTER`|
 |            |
-|Function:   |<pre>AUTO(<i>value</i>)</pre>|
+|Function:   |`ALLOW_MODIFIERS`|
+|            |Specify that common arithmetic operators may be used to modify arguments to this command.|
+|            |This flag is ignored by the reference compiler, but may be read in other implementations.|
+|            ||
+|            |<pre>AUTO(<i>value</i>)</pre>|
 |            |Specify that users do not need to supply a value for this command. Instead,|
 |            |the value given as argument is supplied whenever the command is used.|
+|            ||
 |            |`FORCE_INT`|
 |            |Force the user to supply integer values to the command.|
-|            |
+|            ||
 |            |`FORCE_REPEAT`|
 |            |Force the command to be set on every row of the pattern, even if the|
 |            |user did not set it. The last used value will be substituted. If no|
@@ -318,9 +305,8 @@ flags
 |            |Example: FORCE_SUBSTITUTION("foo"=$20, "bar"=$30, "baz"=64)|
 |            ||
 |            |`GLOBAL_CONST`|
-|            |This command specifies a global constant, and can only be set once|
-|            |per MDAL module.|
-|            |This flag is not implemented yet.|
+|            |This command specifies a global constant, which can only be set once|
+|            |in a module.|
 |            ||
 |            |<pre>RANGE(<i>lower_limit, upper_limit</i>)</pre>|
 |            |Limit numeric input to the range specified by (lower_limit, upper_limit). Does not perform any checks on string input.|
@@ -333,6 +319,11 @@ flags
 |            |field composition and the user has not set a value in the given row.|
 |            |Will fall back to the default command value if the command has never|
 |            |been set by the user.|
+|            ||
+|            |`USE_NOTE_NAMES`|
+|            |Specify that note names may be used on this command. Note names are not substituted automatically,|
+|            |instead they must be provided externally via an asm include, or via a substitution list.|
+|            |This flag is ignored by the reference compiler, but may be read by other implementations.|
 ________________________________________________________________________________
 
 
@@ -521,14 +512,35 @@ ________________________________________________________________________________
 
 
 
-## `CFG_PATTERNS{}` - Pattern Configuration
+## `CFG_BLOCK{}` - Data Block Configuration
 
 
-The patterns configuration block contains statements that concern the generation
-of pattern data.
+Data block configurations define the data block types to be used in the configuration.
+Data blocks can be patterns, tables, or other generic blocks. At least one data block type must be specified. The first data block type must be of base type "PATTERN" (see `TYPE()` section below).
 
 ________________________________________________________________________________
-INIT_DEFAULTS
+`ID()`
+
+|            ||
+|---         |---
+|Syntax:     |<pre>ID("<i>unique_name</i>");</pre>
+|Use:        |mandatory
+|            |
+|Function:   |Provide a unique ID for the given block type.
+________________________________________________________________________________
+`TYPE()`
+
+|            ||
+|---         |---
+|Syntax:     |<pre>TYPE(<i>flag</i>);</pre>
+|Flags:      |`PATTERN`
+|            |`TABLE`
+|            |`GENERIC`
+|Use:        |mandatory
+|            |
+|Function:   |Specify the block's base type.
+________________________________________________________________________________
+`INIT_DEFAULTS`
 
 |            ||
 |---         |---
@@ -536,85 +548,59 @@ INIT_DEFAULTS
 |Use:        |optional
 |            |
 |Function:   |Force command values to be reset to their defaults at the beginning
-|            |of a pattern. Unless this statement is used, commands will always 
+|            |of a block instance. Unless this statement is used, commands will always 
 |	     |inherit their current value from their last use.
 ________________________________________________________________________________
-`LABEL_PREFIX`
+`LABEL_PREFIX()`
 
 |            ||
 |---         |---
-|Syntax:     |<pre>LABEL_PREFIX(<i>asm_laebl</i>);</pre>
+|Syntax:     |<pre>LABEL_PREFIX(<i>asm_label</i>);</pre>
 |Use:        |optional
 |            |
-|Function:   |Set the prefix to be used for pattern labels. Defaults to "mdp_"
+|Function:   |Set the prefix to be used for block labels. Defaults to "mdb_*ID*".
 |            |
 |Example:    |`LABEL_PREFIX("mycoolprefix_");
 ________________________________________________________________________________
-`MAX_LENGTH`
+`MAX_LENGTH()`
 
 |            ||
 |---         |---
 |Syntax:     |<pre>MAX_LENGTH(<i>limit</i>);</pre>
 |Use:        |optional
 |            |
-|Function:   |Set the maximum allowed pattern length to *limit*.
+|Function:   |Set the maximum allowed block length to *limit*.
 ________________________________________________________________________________
-`USE_END`
+`USE_END()`
 
 |            ||
 |---         |---
 |Syntax:     |<pre>USE_END(<i>asm_statement</i>);</pre>
 |Use:        |optional
 |            |
-|Function:   |Enable termination of patterns with an end marker, and specify the 
+|Function:   |Enable termination of blocks with an end marker, and specify the 
 |            |assembly directive to be used.
 |            |	   
 |Example:    |`USE_END("db 0");`
 ________________________________________________________________________________
-
-
-
-## `CFG_TABLES{}` - Table Configuration
-
-
-The patterns configuration block contains statements that concern the generation
-of table data.
-
-________________________________________________________________________________
-`LABEL_PREFIX`
+`REQUIRE_SEQ_BEGIN()`
 
 |            ||
 |---         |---
-|Syntax:     |<pre>LABEL_PREFIX(<i>asm_laebl</i>);</pre>
-|Use:        |optional
+|Syntax:     |<pre>REQUIRE_SEQ_BEGIN();</pre>
+|Use:        |optional, only available if base type is PATTERN
 |            |
-|Function:   |Set the prefix to be used for table labels. Defaults to "mdt_"
-|            |
-|Example:    |`LABEL_PREFIX("mycoolprefix_");
+|Function:   |Specify that all block fields are required for the first pattern in the sequence.
 ________________________________________________________________________________
-`MAX_LENGTH`
+`REQUIRE_BLK_BEGIN()`
 
 |            ||
 |---         |---
-|Syntax:     |<pre>MAX_LENGTH(<i>limit</i>);</pre>
+|Syntax:     |<pre>REQUIRE_BLK_BEGIN();</pre>
 |Use:        |optional
 |            |
-|Function:   |Set the maximum allowed table length to *limit*.
+|Function:   |Specify that all block fields are required at the beginning of a block instance.
 ________________________________________________________________________________
-`USE_END`
-
-|            ||
-|---         |---
-|Syntax:     |<pre>USE_END(<i>asm_statement</i>);</pre>
-|Use:        |optional
-|            |
-|Function:   |Enable termination of tables with an end marker, and specify the 
-|            |assembly directive to be used.
-|            |	   
-|Example:    |`USE_END("db 0");`
-________________________________________________________________________________
-
-
 
 ## `CFG_SAMPLES{}` - Sample Data Configuration
 
