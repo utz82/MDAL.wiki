@@ -20,4 +20,4 @@ MDAL documentation is split into two parts - user reference and programmer's ref
 
 If you're a musician wishing to compose music using MDAL, then the [User Reference](https://github.com/utz82/MDAL/wiki/User-Reference) is the one you want to read.
 
-If you have written your own low level sound routine and want to add MDAL support, then the [Programmer's Reference](https://github.com/utz82/MDAL/wiki/Programmer's-Reference) is the place to get started for you.
+For authors of low-level sound drivers wishing to add MDAL support, the page on [Creating Configurations](https://github.com/utz82/MDAL/wiki/Creating-Configurations) contains all the necessary information.
