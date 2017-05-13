@@ -88,7 +88,7 @@ The mandatory root tag. All configuration elements must be enclosed in it.
 
 **Parent:** none
 
-**Children:** [`<global>`](#global), [`<commands>`](#commands), [`<blocktypes>`](#blocktypes), [`<sequence>`](#sequence)
+**Children:** [`<global>`](#global), [`<commands>`](#commands), [`<blocktype>`](#blocktype), [`<sequence>`](#sequence)
 
 |attribute|required|Parameter Type|Description|
 |---|---|---|---|
