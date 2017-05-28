@@ -418,14 +418,26 @@ Mandatory configuration of options for the sequence data output. Must occur exac
 
 **Parent:** [`<mdalconfig>`](#mdalconfig)
 
-**Children:** [`<loop>`](#loop)
+**Children:** [`<track>`](#track), [`<loop>`](#loop)
 
 |attribute|required|Parameter Type|Description|
 |---|---|---|---|
-|`tracks`|yes|unsigned int|Specify the number of tracks to be used. Current MDAL compilers support only single-track sequences.|
 |`end`|no|string|Construct an end marker. The given string will be appended at the end of the sequence data.|
 |`label`|no|string|Specify a label that will be inserted before the sequence in the output data.|
 |`max_length`|no|unsigned int|Specify the maximum length of the sequence.|
+
+***
+### `<track>`
+Adds a track to the sequence. Each sequence must contain at least one track.
+
+**Parent:** [`<mdalconfig>`](#mdalconfig)[`<sequence>`](#sequence)
+
+**Children:** none
+
+|attribute|required|Parameter Type|Description|
+|---|---|---|---|
+|`from`|yes|blocktype ID|Specify the source block type.|
+
 
 ***
 ### `<loop>`
