@@ -8,7 +8,7 @@ Notable changes from Version 1 include:
 - Automatic scope resolution is dropped, and replaced by explicit [Scope Qualifiers](#scope-qualifiers).
 - The [Group element](#groups) is introduced.
 - Blocks and Groups are delimited by curly brackets.
-- Order lists (sequences) no longer have special syntax, and instead are treated as ordinary Blocks.
+- Order lists (sequences) no longer have special syntax, and instead are treated as ordinary Blocks. Order Lists are now entirely virtual and always use a matrix style like in Famitracker or LSDJ, as opposed to glob style used by XM.
 
 
 ## Contents
