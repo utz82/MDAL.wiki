@@ -36,7 +36,7 @@ Notable changes from Version 1 include:
 
 MDAL modules are constructed from four basic elements: **Groups**, **Blocks**, **Steps**, and **Fields**. The underlying MDCONF configuration defines which Groups, Blocks, and Fields are available.
 
-**Groups** are the highest order structure in MDMOD. Groups can contain other Groups, Blocks, and Fields, the details of which are specified by the underlying MDCONF configuration. A Group is enclosed in brackets, and is preceded by a [Scope Qualifier](#scope-qualifiers). An unlimited number of instances of each Group can exist in a module, unless specified otherwise by the underlying MDCONF.
+**Groups** are the highest order structure in MDMOD. Groups can contain other Groups, Blocks, and Fields, the details of which are specified by the underlying MDCONFiguration. A Group is enclosed in brackets, and is preceded by a [Scope Qualifier](#scope-qualifiers). An unlimited number of instances of each Group can exist in a module, unless specified otherwise by the underlying MDCONF.
 
 **Blocks** are units containing an unlimited number of **Steps** (unless specified otherwise in the underlying MDCONF), which are in turn constructed from one or more **Fields**. In traditional terms, a Block can represent any logical unit such as a pattern, an order list, or a sample. Blocks are specified in the same manner as Groups. An unlimited number of block instances can exist in a module, unless specified otherwise by the underlying MDCONF.
 
@@ -44,7 +44,7 @@ A **Step** is a unit containing one or more **Fields**, as specified by the unde
 
 **Fields** are the lowest order unit, containing a single value. Fields are specified by giving the field qualifier (name), followed by an equals sign (`=`), followed by the value to be set for the Field. Within a Block, the qualifier and equals sign may be omitted if all fields are set in the correct order on the given step. If a Field is not part of a Block, it also is not part of a Step. In this case it can only be assigned once for the given parent element instance. Such an assignment must be done on a separate line.
 
-There are nine different types of Fields. Types are specified by the MDCONF configuration. The available types are:
+There are nine different types of Fields. Types are specified by the MDCONFiguration. The available types are:
 
 - INT/UINT: a signed resp. unsigned integer with a given range.
 - KEY/UKEY: a list of named parameters, which evaluates to a signed resp. unsigned integer.
@@ -54,11 +54,14 @@ There are nine different types of Fields. Types are specified by the MDCONF conf
 - LABEL: used to assign an identifier to the given step.
 - REFERENCE: a reference to a group or block instance, or a LABEL within that group or block.
 
+INT, UINT, and NOTE Fields may use **Modifiers**, if enabled by the configuration. Modifiers modify a given Field value, using a simple arithmetic operation. Modifiers are appended to the Field value. The available modifiers are + (addition), - (subtraction), \* (multiplication), / (division), % (module), | (logical or), ^ (logical exclusive or), and & (logical and). For example, the declaration `NOTE = a4 + 1` will add an offset of 1 to whatever the note `a4` evaluates to in the context of the given MDCONFiguration.
+ 
+
 #### Special Fields
 
-The special global Fields **CONFIG**, **AUTHOR**, **TITLE**, and the special fields **INCLUDE**, are available in every MDCONF configuration. Additionally, some configurations allow the use of the **INCBIN** command.
+The special global Fields **CONFIG**, **AUTHOR**, **TITLE**, and the special fields **INCLUDE**, are available in every MDCONFiguration. Additionally, some configurations allow the use of the **INCBIN** command.
 
-The **CONFIG** global fields specifies the MDCONF configuration to use for the module. Every MD Module must set the CONFIG field.
+The **CONFIG** global fields specifies the MDCONFiguration to use for the module. Every MD Module must set the CONFIG field.
 
 The **AUTHOR** and **TITLE** global fields are optional, and may be used to specify the author and title of a module.
 
@@ -96,7 +99,7 @@ Both C style block comments (a block of text encased in `/* ... */`) as well as 
 
 ## Example
 
-The following example assumes an underlying MDCONF configuration that specifies
+The following example assumes an underlying MDCONFiguration that specifies
 
 - a global Field called BPM which is of type UINT
 - a Group called PATTERNS, which contains 3 Blocks:
