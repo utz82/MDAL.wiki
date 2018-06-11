@@ -250,7 +250,8 @@ You can control the number of instances of the `<iblock>` that may exist within 
 
 attribute|values|default|description
 ---|---|---|---
-instances|*uint*|n/a|Specify that a fixed number of instances of this `<iblock>` must exist within a module. If not used, it is assumed that at least one instance must exist, with no limit on the maximum number of instances. Alternatively, you can use the `<instances>` specifier to set a range of possible instances. If the user has not created the required number of instances in the module, blank instances will automatically be generated.
+flags|ordered|Register the iblock to the [`<iorder>`](#iorder) of the parent igroup.
+instances|*uint*|Specify that a fixed number of instances of this `<iblock>` must exist within a module. If not used, it is assumed that at least one instance must exist, with no limit on the maximum number of instances. Alternatively, you can use the `<instances>` specifier to set a range of possible instances. If the user has not created the required number of instances in the module, blank instances will automatically be generated.
 
 
 **Example**
@@ -294,9 +295,14 @@ Specifying type Pattern will require the user to input a sequence (order list) f
 
 **Parents** [`<mdalconfig>`](#mdalconfig) [`<igroup>`](#igroup)
 
-**Children** [`<igroup>`](#igroup) [`<iblock>`](#iblock) [`<ifield>`](#ifield)
+**Children** [`<igroup>`](#igroup) [`<iblock>`](#iblock) [`<iorder>`](#iorder) [`<ifield>`](#ifield)
 
 **Specifiers** [`<instances>`](#instances)
+
+attribute|values|description
+---|---|---
+flags|ordered|Register the igroup to the [`<iorder>`](#iorder) of the parent igroup.
+
 
 
 ## `<instances>`
@@ -317,7 +323,9 @@ max|*uint*|n/a|Set the minimum number of element instances that must be generate
 
 ## `<iorder>`
 
-Normally, order lists (sequences) are configured automatically based on the output structure. However, you can use the `<iorder>` element to define additional input fields for the sequence. This can be used to implement additional commands, such as transpose commands. To implement an order list jump, define a Label type [`<command>`](#command), and Reference type command which uses the special variable `?_` to target the current parent element.
+Normally, order lists (sequences) are configured automatically based on the children of the parent [`<igroup>`](#igroup) have been flagged as `ordered`. However, you can use the `<iorder>` element to define additional input fields for the sequence. This can be used to implement additional commands, such as transpose commands. To implement an order list jump, define a Label type [`<command>`](#command), and Reference type command which uses the special variable `?_` to target the current parent element.
+
+For each igroup, only one iorder can be defined.
 
 **Parents** [`<igroup>`](#igroup)
 
