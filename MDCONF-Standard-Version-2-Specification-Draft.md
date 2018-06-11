@@ -323,7 +323,7 @@ max|*uint*|n/a|Set the minimum number of element instances that must be generate
 
 ## `<iorder>`
 
-Normally, order lists (sequences) are configured automatically based on the children of the parent [`<igroup>`](#igroup) have been flagged as `ordered`. However, you can use the `<iorder>` element to define additional input fields for the sequence. This can be used to implement additional commands, such as transpose commands. To implement an order list jump, define a Label type [`<command>`](#command), and Reference type command which uses the special variable `?_` to target the current parent element.
+Normally, order lists (sequences) are configured automatically based on whether any children of the parent [`<igroup>`](#igroup) have been flagged as `ordered`. However, you can use the `<iorder>` element to define additional input fields for the sequence. This can be used to implement additional commands, such as transpose commands. To implement an order list jump, define a Label type [`<command>`](#command), and Reference type command which uses the special variable `?_` to target the current parent element.
 
 For each igroup, only one iorder can be defined.
 
