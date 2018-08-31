@@ -11,6 +11,7 @@
   - [Elements](#elements)
   - [Specifiers](#specifiers)
 - [Expressions](#expressions)
+  - [Numbers](#numbers)
   - [Variables](#variables)
   - [Arithmetic and Bitwise Expressions](#arithmetic-and-bitwise-expressions)
   - [Conditional Expressions](#conditional-expressions)
@@ -47,8 +48,6 @@ The general structure of an MDCONF configuration file is as follows:
 
 ```xml
 <mdalconfig>
-
-	... <!-- general settings -->
 	
 	<command />
 	...
@@ -157,7 +156,30 @@ The most basic command types is the **Int** and **UInt** commands. They handle r
 
 **Key** and **UKey** commands types are a specialization of the **Int** and **UInt** types. These commands will perform a substitution on the input, the details of which are controlled by one or more [`<substitute>`](#substitute) specifiers, or by loading a list of `key,value` pairs from an external file with the `map` attribute. For these types, the size must be specified with the `bits` attribute.
 
-The **Note** command type is used for handling musical notes. They are a specialization of the **UKey** type. The note name definitions must be loaded from an external file with the `map` attribute. The file must be a plain-text file containing all available note names and their respective substitution values. It must be formatted as follows:
+The **String** command type accepts arbitrary text strings as input.
+
+The **Label** command type allows users to set positional labels within an input block, which can then be used with a **Reference** command.
+
+The **Reference** command type is used to reference instances of another input element (usually an `<iblock>`). The target input element is specified with the `to` attribute. A typical use case would be a command that sets an instrument, or an arpeggio table. By default, Reference commands can also address Labels, if the target input element uses them. This behaviour can be disabled with the `disable_labels` flag, see below. By setting the reference target to the special variable `?_` (referring to the current parent element), you can address Labels within the current element.
+
+Input fields using a command of **Trigger** do not accept user input, so they can only be set. This is useful for features that do not use a parameter, such as a trigger for a non-configurable click drum.
+
+Note that there is no "Note" command type. For note commands, use type UKey in conjunction with the 'Note' tag (see below).
+
+
+#### Flags
+
+The `enable_modifiers` flag enables the use of modifiers. Modifiers allow users to append a simple arithmetic or logical expression to a field input value. This may be useful for *Note* commands that will generate full frequency dividers, rather than indices to a lookup table. 
+
+The `disable_labels` flag is used on *Reference* commands. It overrides the standard behaviour of allowing the use of labels if the target input element uses a *Label* command.
+
+The `use_last_set` flag specifies that unset ifields derived from this command will return the last set value (if any exists within the current context) instead of the command default value. This flag has no effect on *Label* and *Trigger* type commands.
+
+#### Musical Notes
+
+MDAL does not define a special command type for musical notes. This is so that alternate and microtonal scales can easily be accomodated.
+
+However, any MDAL implementation understands the **Note** tag to be a declaration of a command using musical notes from the chromatic scale. The command must be of type **UKey**. The note name definitions must be loaded from an external file with the `map` attribute. The file must be a plain-text file containing all available note names and their respective substitution values. It must be formatted as follows:
 
 ```
 C-0, 1
@@ -169,21 +191,6 @@ noise, 1234
 
 MDAL does not use flats. `rest` defines a note stop or rest note, and `noise` defines a seed for random generators for player implementations that use such a feature. Both of these are optional.
 
-The **String** command type accepts arbitrary text strings as input.
-
-The **Label** command type allows users to set positional labels within an input block, which can then be used with a **Reference** command.
-
-The **Reference** command type is used to reference instances of another input element (usually an `<iblock>`). The target input element is specified with the `to` attribute. A typical use case would be a command that sets an instrument, or an arpeggio table. By default, Reference commands can also address Labels, if the target input element uses them. This behaviour can be disabled with the `disable_labels` flag, see below. By setting the reference target to the special variable `?_` (referring to the current parent element), you can address Labels within the current element.
-
-Input fields using a command of **Trigger** do not accept user input, so they can only be set. This is useful for features that do not use a parameter, such as a trigger for a non-configurable click drum.
-
-
-#### Flags
-
-The `enable_modifiers` flag enables the use of modifiers. Modifiers allow users to append a simple arithmetic or logical expression to a field input value. This may be useful for *Note* commands that will generate full frequency dividers, rather than indices to a lookup table. 
-
-The `disable_labels` flag is used on *Reference* commands. It overrides the standard behaviour of allowing the use of labels if the target input element uses a *Label* command.
-
 
 **Parents** [`<mdalconfig>`](#mdalconfig)
 
@@ -194,13 +201,14 @@ The `disable_labels` flag is used on *Reference* commands. It overrides the stan
 attribute|values|default|description
 ---|---|---|---
 **bits**|*uint*|0|Size of the input value, in bits. Optional for `<command>`s of type `String` and `Trigger`. Set it to 0 if it is irrelevant for the output. MDAL supports sizes up to 64 bits.
-default|*any*|0 or ""|The default value that a field derived from this `<command>` will return if not set. By default, it is set to 0 if `bits` > 0, else an empty string.
-**flags**|*a comma-separated list of one or more of* disable\_labels<br>enable\_modifiers|n/a|Control misc. command behaviour. See below for a detailed description.
+**default**|*any*|0 or ""|The default value that a field derived from this `<command>` will return if not set. By default, it is set to 0 if `bits` > 0, else an empty string. For Key/UKey commands, the default should be a Key.
+flags|*a comma-separated list of one or more of* disable\_labels<br>enable\_modifiers<br>use\_last\_set|n/a|Control misc. command behaviour. See above for a detailed description.
 **id**|*string*|n/a|An identifier. Must be unique among all `<command>`s.
-map|*filepath*|n/a|Load an list of key/value pairs from an external resource. The external resource must be a plain-text file containing exactly one comma-seperated key/value pair per line. Only works for `type`s *Note* and *Key*.
+map|*filepath*|n/a|Load an list of key/value pairs from an external resource. The external resource must be a plain-text file containing exactly one comma-seperated key/value pair per line. Only works for `type`s *Key* and *UKey*.
 name|*string*|n/a|A name for the command. If not set, it will be derived from `id`. This has no effect in MDAL itself, but may be used by tracker implementations.
+tags|*a comma-seperated list of strings*|n/a|User-defined tags to specify any custom command properties. Any implementation must at least accept the 'Note' tag.
 to|*element id*|n/a|Specify the target element for *Reference* type commands. Ignored otherwise.
-**type**|Int<br>Key<br>Label<br>Note<br>Reference<br>String<br>Trigger<br>UInt<br>UKey|n/a|The type of the  `<command>`. See below for a detailed description.
+**type**|Int<br>Key<br>Label<br>Reference<br>String<br>Trigger<br>UInt<br>UKey|n/a|The type of the  `<command>`. See below for a detailed description.
 
 
 
@@ -213,25 +221,6 @@ Describe an element. This makes most sense as a global definition, or for input 
 **Example**
 
 `<description>An example description of an arbitrary element.</description>`
-
-
-## `<format>`
-
-Configure various syntactic aspects of the assembly output.
-
-**Parents** [`<mdalconfig>`](#mdalconfig)
-
-attribute|values|default|description
----|---|---|---
-byte|*string*|db|specify the pseudo-opcode for a byte definition.
-dword|*string*|dl|specify the pseudo-opcode for a double-word (long) definition.
-endian|big<br>little|little|specify the byte order (endianness).
-hex_prefix|*string*|$|specify the prefix for hexadecimal numbers.
-word|*string*|dw|specify the pseudo-opcode for a word definition.
-
-**Example**
-
-`<format byte="defb" word="defw" hex_prefix="0x" endian="big" />`
 
 
 ## `<iblock>`
@@ -274,13 +263,12 @@ The following example defines an `<iblock>` of which at most 256 instances can e
 
 Within the context of an [`<igroup>`](#igroup), an `<ifield>` is considered *immutable*, meaning users can only set it once for any given instance of the `<igroup>`. Within the context of an [`<iblock>`](#iblock) or [`<iorder>`](#iorder), `<ifield>`s are considered *mutable* and can be set an arbitrary number of times (unless determined otherwise by the output structure).
 
-The `use_last_set` flag controls what will happen if an `<ofield>` requests data from the `<ifield>`, but the user has not set the `<ifield>` at the point currently being evaluated. The regular behaviour is to return the `<command>`'s default value. With the `use_last_set` flag enabled, the `<ifield>` will instead return the last value it was set to in the current context. An `<ifield>` derived from a *Label* or *Trigger* type `<command>` will ignore this flag.
+If the associated [`<command>`](#command) has the `use_last_set` flag, an `<ifield>` not set by the user will return the last value it was set to in the current context. Otherwise, the `<command>`'s default value will be returned. *Label* or *Trigger* type `<command>`s will ignore this flag.
 
 **Parents** [`<mdalconfig>`](#mdalconfig) [`<igroup>`](#igroup) [`<iblock>`](#iblock) [`<iorder>`](#iorder)
 
 attribute|values|description
 ---|---|---
-flags|use\_last\_set|Return the last set value instead of the default value when not set. See above for details.
 **from**|*command_id*|Derive the `<ifield>` from the given [`<command>`](#command).
 
 
@@ -522,6 +510,10 @@ attribute|values|default|description
 
 
 # Expressions
+## Numbers
+
+Numbers are assumed to be decimal, unless specified with a radix prefix. MDCONF accepts the prefixes **#b** (binary), **#o** (octal), and **#x** (hexadecimal).
+
 ## Variables
 
 In MDCONF, variables are almost always references to [element](#elements) identifiers. There are no general purpose variables. Variables are always prefixed with an `?` (question mark). 
@@ -575,7 +567,7 @@ Arithmetic expressions are used for the `value` attribute of [`<ofield>`](#ofiel
 
 Note that for all arithmetic and bitwise operations, the operand size is extended to match the size of the [`<ofield>`](#ofield).
 
-All expressions use standard Lisp syntax.
+All expressions use standard Scheme (Lisp) syntax.
 
 
 The following operators are available:
