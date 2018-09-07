@@ -182,14 +182,25 @@ MDAL does not define a special command type for musical notes. This is so that a
 However, any MDAL implementation understands the **Note** tag to be a declaration of a command using musical notes from the chromatic scale. The command must be of type **UKey**. The note name definitions must be loaded from an external file with the `map` attribute. The file must be a plain-text file containing all available note names and their respective substitution values. It must be formatted as follows:
 
 ```
-C-0, 1
-C#0, 2
+C-0 = 1
+C#0 = 2
 ...
-rest, 0
-noise, 1234
+rest = 0
+noise = 1234
 ```
 
 MDAL does not use flats. `rest` defines a note stop or rest note, and `noise` defines a seed for random generators for player implementations that use such a feature. Both of these are optional.
+
+
+Alternatively, you can supply a call to note table generator function as argument to the `map` attribute. The following two default generator functions should be supplied by all MDAL implementations:
+
+`(md:make-counters begin end first-index rest-index)`
+
+Generate a lookup table with simple note-to-index mappings, where *begin* is the first note to map (as number of half-tones offset from C-0), *end* is the last note to map, *first-index* is the index that the first note will be mapped to (generally 1), and *rest-index* is the index that the rest (key-off) is mapped to.
+
+`(md:make-dividers cycles bits rest)`
+Generate a lookup table with note-to-frequency-divider mappings, where *cycles* is the number of CPU cycles taken by the sound generator loop, *bits* is the number of bits to use for the dividers, and *rest* is the value to map the rest (key-off) to.
+
 
 
 **Parents** [`<mdalconfig>`](#mdalconfig)
@@ -200,11 +211,11 @@ MDAL does not use flats. `rest` defines a note stop or rest note, and `noise` de
 
 attribute|values|default|description
 ---|---|---|---
-**bits**|*uint*|0|Size of the input value, in bits. Optional for `<command>`s of type `String` and `Trigger`. Set it to 0 if it is irrelevant for the output. MDAL supports sizes up to 64 bits.
+**bits**|*uint*|0|Size of the input value, in bits. Optional for `<command>`s of type `Label` and `Trigger`. Set it to 0 if it is irrelevant for the output. MDAL supports sizes up to 64 bits.
 **default**|*any*|0 or ""|The default value that a field derived from this `<command>` will return if not set. By default, it is set to 0 if `bits` > 0, else an empty string. For Key/UKey commands, the default should be a Key.
 flags|*a comma-separated list of one or more of* disable\_labels<br>enable\_modifiers<br>use\_last\_set|n/a|Control misc. command behaviour. See above for a detailed description.
 **id**|*string*|n/a|An identifier. Must be unique among all `<command>`s.
-map|*filepath*|n/a|Load an list of key/value pairs from an external resource. The external resource must be a plain-text file containing exactly one comma-seperated key/value pair per line. Only works for `type`s *Key* and *UKey*.
+map|file(*filepath*)<br>func(*function call*)|n/a|Generate key/value mappings from an external file, or through a function call. The external file must be a plain-text file containing exactly one key = value assignment per line. Only works for `type`s *Key* and *UKey*.
 name|*string*|n/a|A name for the command. If not set, it will be derived from `id`. This has no effect in MDAL itself, but may be used by tracker implementations.
 tags|*a comma-seperated list of strings*|n/a|User-defined tags to specify any custom command properties. Any implementation must at least accept the 'Note' tag.
 to|*element id*|n/a|Specify the target element for *Reference* type commands. Ignored otherwise.
@@ -269,6 +280,7 @@ If the associated [`<command>`](#command) has the `use_last_set` flag, an `<ifie
 
 attribute|values|description
 ---|---|---
+id|n/a|A unique identifier. Optional if a unique id can be derived from the source command id.
 **from**|*command_id*|Derive the `<ifield>` from the given [`<command>`](#command).
 
 
