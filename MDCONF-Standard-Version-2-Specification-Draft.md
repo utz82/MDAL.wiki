@@ -175,6 +175,8 @@ will create two `block` nodes named FOO1 and FOO2, each containing one `field` n
 
 ### Input `field`
 
+Fields are the basic building blocks of an input structure. They can exist as single-instance elements of a `group` (including the implicit top-level `GLOBAL` group), or as children of `block` nodes.
+
 |keyword | description|
 |--------|------------|
 |`from:` | The ID of the `command` that the field is based on.
@@ -183,13 +185,17 @@ will create two `block` nodes named FOO1 and FOO2, each containing one `field` n
 
 ### Input `group`
 
+Groups wrap logical units of input nodes, including other groups.
+
 |keyword | description|
 |--------|------------|
 |`flags:`| A list of flags. See below for supported flags.
 |`id:`   | A unique identifier naming the symbol node.
 |`nodes:`| A list of child nodes, which may be `field`s, `block`s, and/or other `group`s.
 
-
+|flag | description|
+|-----|------------|
+|`ordered`| An order (sequence) node will be generated for this group.
 
 ## Output Nodes
 
